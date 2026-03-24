@@ -1,0 +1,36 @@
+models:
+  base: "/mnt/s/Code/Models/UC/Llama3.3-8B-Instruct-Thinking-Heretic-Uncensored-Claude-4.5-Opus-High-Reasoning"
+  quant: "outputs/llama3.3-8b-autoround-w4a16-g128"
+
+output_dir: "eval_results/llama3.3-8b-opus2"
+
+tasks:
+  - hellaswag
+  - lambada_openai
+
+limit: 200
+num_fewshot: 0
+
+batch_size:
+  base: 1
+  quant: auto
+
+# IMPORTANT:
+# - Don't pass apply_chat_template in model_args for HF; your lm-eval version
+#   leaks it into Transformers and crashes.
+# - This script adds --apply_chat_template as a top-level flag instead.
+hf:
+  device_map: auto
+  dtype: auto
+  low_cpu_mem_usage: true
+  trust_remote_code: true
+  apply_chat_template: false # set true only if `lm_eval --help` shows this flag
+  fewshot_as_multiturn: false
+
+vllm:
+  dtype: auto
+  gpu_memory_utilization: 0.88
+  apply_chat_template: false # optional; vllm works fine for these tasks without it
+  extra:
+    max_model_len: 4096
+    enforce_eager: true

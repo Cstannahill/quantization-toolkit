@@ -1,0 +1,36 @@
+# gptq.yaml - tighter calibration to avoid 10h runs
+common:
+  model: "/mnt/s/Code/Models/UC/Llama3.3-8B-Instruct-Thinking-Heretic-Uncensored-Claude-4.5-Opus-High-Reasoning"
+  out: "/mnt/s/Code/Models/quantization/llama3.3-8b-gptq-w4a16"
+
+runtime:
+  device_map: "auto"
+  dtype: "auto"
+  trust_remote_code: true
+  tokenizer:
+    use_fast: true
+    fix_mistral_regex: true
+  perf:
+    tf32: true
+    sdpa: "flash"
+
+dataset:
+  name: "HuggingFaceH4/ultrachat_200k"
+  split: "train_sft"
+  seed: 42
+  samples: 256
+  seq_len: 1024
+  num_proc: 8
+
+gptq:
+  scheme: "W4A16"
+  targets: ["Linear"]
+  ignore: ["lm_head"]
+  # Optional advanced knobs (only applied if your llmcompressor version supports them)
+  block_size: 128
+  damp_percent: 0.01
+  act_order: true
+
+oneshot:
+  batch_size: 2
+  pad_to_max_length: false

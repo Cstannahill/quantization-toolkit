@@ -1,0 +1,35 @@
+# Python bytecode / caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+.venv-eval/
+venv/
+env/
+ENV/
+
+# Tooling / editor
+.vscode/
+.idea/
+
+# Build / packaging
+build/
+dist/
+*.egg-info/
+
+# Test / coverage / logs
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+*.log
+
+# Runtime outputs (large/generated)
+outputs/
+eval_results/
+
+# OS files
+.DS_Store
+Thumbs.db

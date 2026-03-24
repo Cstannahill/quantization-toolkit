@@ -1,0 +1,5 @@
+lm_eval --model vllm --model_args "pretrained=outputs/llama3.3-8b-gptq-w4a16,dtype=auto,gpu_memory_utilization=0.88,enforce_eager=True,max_model_len=4096" --tasks hellaswag,lambada_openai --batch_size auto --limit 200 --output_path eval_results/llama3.3-8b-opus/gptq_vllm.json
+
+lm_eval --model vllm --model_args "pretrained=outputs/llama3.3-8b-autoround-w4a16-g128,dtype=auto,gpu_memory_utilization=0.88,enforce_eager=True,max_model_len=4096" --tasks hellaswag,lambada_openai --batch_size auto --limit 200 --output_path eval_results/llama3.3-8b-opus/autoround_vllm.json
+
+lm_eval --model vllm --model_args "pretrained=outputs/llama3.3-8b-awq-w4a16,dtype=auto,gpu_memory_utilization=0.88,enforce_eager=True,max_model_len=4096" --tasks hellaswag,lambada_openai --batch_size auto --limit 200 --output_path eval_results/llama3.3-8b-opus/awq_vllm.json

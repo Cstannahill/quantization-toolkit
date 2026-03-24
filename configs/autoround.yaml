@@ -1,0 +1,29 @@
+# autoround.yaml - AutoRound is iterative; these settings keep it sane on 12GB
+common:
+  model: "/mnt/s/Code/Models/fine-tuned/outputs/20260114_203329/merged_model"
+  out: "/mnt/s/Code/Models/quantization/Qwen3-4B-Claude-Sonnet-4-RP-autoround-w4a16-g128"
+
+runtime:
+  device_map: "auto"
+  dtype: "auto"
+  trust_remote_code: true
+  tokenizer:
+    use_fast: true
+    fix_mistral_regex: true
+  perf:
+    tf32: true
+    sdpa: "flash"
+
+dataset:
+  # AutoRound uses auto_round.calib_dataset.get_dataset by default (pile-10k style)
+  samples: 128
+  seq_len: 1024
+
+autoround:
+  iters: 80 # 50–100 is the sweet spot; 200 is why you're seeing 10h+
+  group_size: 128
+  batch_size: 4
+  device_ids: null # "auto" or "0,1" if supported by your version
+  enable_torch_compile: false
+  ignore: ["lm_head"]
+  shuffle: false

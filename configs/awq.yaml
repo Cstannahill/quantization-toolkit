@@ -1,0 +1,32 @@
+# awq.yaml - fast, good default for 4B-8B on RTX 4070 Super (12GB)
+common:
+  model: "/mnt/s/Code/Models/fine-tuned/outputs/20260114_203329/merged_model"
+  out: "/mnt/s/Code/Models/quantization/Qwen3-4B-Claude-Sonnet-4-RP-awq-w4a16"
+
+runtime:
+  device_map: "auto"
+  dtype: "auto" # "auto", "float16", "bfloat16"
+  trust_remote_code: true
+  tokenizer:
+    use_fast: true
+    fix_mistral_regex: true
+  perf:
+    tf32: true
+    sdpa: "flash" # flash|mem_efficient|math|auto
+
+dataset:
+  name: "HuggingFaceH4/ultrachat_200k"
+  split: "train_sft"
+  seed: 42
+  samples: 128 # 128–256 is usually enough; 512 is often overkill
+  seq_len: 1024 # 512 for fastest, 1024 good, 2048 only if you really need it
+  num_proc: 12 # speeds up tokenization; lower if it causes RAM pressure
+
+awq:
+  scheme: "W4A16"
+  targets: ["Linear"]
+  ignore: ["lm_head"]
+  n_grid: 6 # 6–10: speed/quality trade
+  cpu_offload: false # if OOM, set true
+  batch_size: 16 # raise until you hit VRAM (8 might work at seq_len=512)
+  mappings: "default" # "default" or "none"
