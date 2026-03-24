@@ -1,188 +1,166 @@
 # Quantization Toolkit (AWQ, GPTQ, AutoRound)
 
-YAML-driven scripts for quantizing Hugging Face LLMs and VLMs with `llmcompressor`, then evaluating quality drift with `lm-eval`.
+YAML-driven scripts for quantizing Hugging Face LLMs with `llmcompressor`, then evaluating quality drift with `lm-eval`.
+
+## Installation
+
+```bash
+# Clone the repository
+git clone https://github.com/Cstannahill/quantization-toolkit.git
+cd quantization-toolkit
+
+# Create virtual environment
+python -m venv .venv
+source .venv/bin/activate
+
+# Install dependencies
+pip install --upgrade pip
+pip install torch transformers datasets llmcompressor auto-round pyyaml lm-eval vllm
+```
+
+**Note:** Version compatibility across `torch`/`transformers`/`vllm`/`llmcompressor` can vary by CUDA stack. Pin versions for release reproducibility.
 
 ## What This Project Does
 
 - Quantizes causal language models to INT4 (`W4A16`) using:
-  - `AWQ`
-  - `GPTQ`
-  - `AutoRound`
-- Supports a vision-language AWQ flow (`scripts/awq_vl.py`) with optional vision-encoder quantization.
+  - **AWQ** (Activation-aware Weight Quantization)
+  - **GPTQ** (Post-Training Quantization)
+  - **AutoRound** (Advanced rounding-based quantization)
 - Saves compressed checkpoints in vLLM-friendly format (`save_compressed=True`).
-- Runs side-by-side eval between base HF model and quantized vLLM model.
+- Runs side-by-side evaluation comparing base HF model vs quantized vLLM model.
+
+## Quick Start
+
+For a fast introduction with copy-paste commands, see **[docs/QUICKSTART.md](docs/QUICKSTART.md)**.
 
 ## Repository Layout
 
 ```text
 .
-├── configs/
+├── configs/           # YAML configuration files
 │   ├── awq.yaml
 │   ├── gptq.yaml
 │   ├── autoround.yaml
-│   ├── eval.yaml
-│   └── vlmodel.yaml
-├── scripts/
+│   └── eval.yaml
+├── scripts/           # Main entry points
 │   ├── awq_yaml.py
 │   ├── gptq_yaml.py
 │   ├── autoround_yaml.py
-│   ├── awq_vl.py
 │   ├── eval.py
-│   ├── quant_utils.py
-│   └── archived/
-├── docs/
-├── commands.md
-├── outputs/         # generated, gitignored
-└── eval_results/    # generated, gitignored
+│   └── quant_utils.py
+├── docs/              # Detailed documentation
+│   ├── CONFIG_REFERENCE.md
+│   ├── EVALUATION.md
+│   ├── RELEASE_CHECKLIST.md
+│   ├── CONTRIBUTING.md
+│   └── QUICKSTART.md
+├── outputs/           # Generated quantized models (gitignored)
+├── eval_results/      # Evaluation outputs (gitignored)
+└── README.md          # This file
 ```
 
 ## Requirements
 
 - Python 3.10+
 - NVIDIA GPU with CUDA support
-- Enough VRAM for model + calibration workload
+- Sufficient VRAM for model + calibration workload
 
-Python packages used by active scripts:
+## Usage
 
-- `torch`
-- `transformers`
-- `datasets`
-- `llmcompressor`
-- `auto-round`
-- `pyyaml`
-- `lm-eval`
-- `vllm` (for quantized eval path)
+### 1. Configure
 
-Example install:
+Edit one of the YAML configs in `configs/`:
 
-```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install --upgrade pip
-pip install torch transformers datasets llmcompressor auto-round pyyaml lm-eval vllm
-```
+- `awq.yaml` - AWQ quantization
+- `gptq.yaml` - GPTQ quantization
+- `autoround.yaml` - AutoRound quantization
+- `eval.yaml` - Evaluation settings
 
-Note: version compatibility across `torch`/`transformers`/`vllm`/`llmcompressor` can vary by CUDA stack. Pin versions for release reproducibility.
+Minimum required fields:
 
-## Quickstart
+- `common.model` - model ID or local path
+- `common.out` - output directory for quantized artifacts
 
-### 1) Configure
-
-Edit one of:
-
-- `configs/awq.yaml`
-- `configs/gptq.yaml`
-- `configs/autoround.yaml`
-- `configs/vlmodel.yaml` (VLM AWQ)
-
-Minimum required fields for quant scripts:
-
-- `common.model`
-- `common.out`
-
-### 2) Run Quantization
-
-AWQ (text model):
+### 2. Run Quantization
 
 ```bash
 python scripts/awq_yaml.py --config configs/awq.yaml
-```
-
-GPTQ:
-
-```bash
 python scripts/gptq_yaml.py --config configs/gptq.yaml
-```
-
-AutoRound:
-
-```bash
 python scripts/autoround_yaml.py --config configs/autoround.yaml
-```
-
-AWQ (vision-language model):
-
-```bash
-python scripts/awq_vl.py --config configs/vlmodel.yaml
 ```
 
 Override model/output without editing YAML:
 
 ```bash
-python scripts/awq_yaml.py --config configs/awq.yaml --model /path/to/model --out outputs/my-awq-model
+python scripts/awq_yaml.py \
+  --config configs/awq.yaml \
+  --model "/path/to/model" \
+  --out "outputs/my-awq-model"
 ```
 
-### 3) Run Evaluation
+### 3. Evaluate
 
 ```bash
 python scripts/eval.py --config configs/eval.yaml
 ```
 
-This writes JSON results under `eval_results/...` and prints per-task deltas (`quant - base`).
+This runs `lm_eval` for both base (HF) and quantized (vLLM) models, writes JSON results under `eval_results/`, and prints per-task deltas.
+
+## Documentation
+
+| Topic                   | File                                                     |
+| ----------------------- | -------------------------------------------------------- |
+| Configuration reference | [`docs/CONFIG_REFERENCE.md`](docs/CONFIG_REFERENCE.md)   |
+| Evaluation guide        | [`docs/EVALUATION.md`](docs/EVALUATION.md)               |
+| Release checklist       | [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md) |
+| Contributing            | [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md)           |
+| Quick commands          | [`docs/QUICKSTART.md`](docs/QUICKSTART.md)               |
 
 ## Active Scripts
 
-- `scripts/awq_yaml.py`: AWQ quantization for text models.
-- `scripts/gptq_yaml.py`: GPTQ quantization.
-- `scripts/autoround_yaml.py`: AutoRound quantization.
-- `scripts/awq_vl.py`: AWQ quantization with VLM-aware loading/ignores.
-- `scripts/eval.py`: runs `lm_eval` for base (HF) and quantized (vLLM).
-- `scripts/quant_utils.py`: shared YAML, config, and perf utility helpers.
+- `scripts/awq_yaml.py` - AWQ quantization for text models
+- `scripts/gptq_yaml.py` - GPTQ quantization
+- `scripts/autoround_yaml.py` - AutoRound quantization
+- `scripts/eval.py` - Evaluation comparing base HF vs quantized vLLM
+- `scripts/quant_utils.py` - Shared utilities (YAML loading, config resolution, performance helpers)
 
-`scripts/archived/` contains historical experiments and is not the primary release surface.
-
-## Configuration and Tuning
-
-Detailed field reference:
-
-- [`docs/CONFIG_REFERENCE.md`](docs/CONFIG_REFERENCE.md)
-
-Evaluation workflow details:
-
-- [`docs/EVALUATION.md`](docs/EVALUATION.md)
+**Note:** `scripts/archived/` (if present) contains historical experiments and is not the primary release surface.
 
 ## Outputs
 
-Quantized outputs (`common.out`) typically include:
+Quantized checkpoints (`common.out`) typically include:
 
 - `config.json`
 - `model-*.safetensors`
 - `model.safetensors.index.json`
-- tokenizer artifacts
-- `recipe.yaml`
+- Tokenizer files (`tokenizer.json`, `tokenizer_config.json`, `special_tokens_map.json`)
+- `chat_template.jinja` (if applicable)
+- `recipe.yaml` (quantization recipe)
 
-These are saved with compressed tensor metadata for efficient serving paths.
-
-## Git Init and First Push
-
-```bash
-git init
-git add .
-git commit -m "Initial commit"
-git branch -M main
-git remote add origin <your-repo-url>
-git push -u origin main
-```
+These are saved with compressed tensor metadata for efficient serving.
 
 ## Troubleshooting
 
-- OOM during quantization:
-  - Lower `dataset.seq_len`
-  - Lower calibration `samples`
-  - Lower quantization `batch_size`
-  - Enable `awq.cpu_offload`
-- Slow calibration/tokenization:
-  - Reduce `dataset.num_proc` if RAM constrained
-  - Start with smaller sample sizes for quick iteration
-- `lm_eval` flag mismatch:
-  - Set `apply_chat_template: false` in `configs/eval.yaml` sections if your installed `lm-eval` build lacks that CLI flag.
+**OOM during quantization:**
 
-## Release Documentation
+- Lower `dataset.seq_len`
+- Reduce calibration `samples`
+- Lower quantization `batch_size`
+- Enable `awq.cpu_offload`
 
-- [`docs/CONFIG_REFERENCE.md`](docs/CONFIG_REFERENCE.md)
-- [`docs/EVALUATION.md`](docs/EVALUATION.md)
-- [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md)
-- [`CONTRIBUTING.md`](CONTRIBUTING.md)
+**Slow calibration/tokenization:**
+
+- Reduce `dataset.num_proc` if RAM constrained
+- Start with smaller sample sizes for quick iteration
+
+**lm_eval flag mismatch:**
+
+- Set `apply_chat_template: false` in `configs/eval.yaml` sections if your installed `lm-eval` lacks that CLI flag.
+
+**vLLM OOM during eval:**
+
+- Lower `vllm.gpu_memory_utilization`
+- Reduce `vllm.extra.max_model_len`
 
 ## Disclaimer
 

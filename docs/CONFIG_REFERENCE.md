@@ -97,25 +97,6 @@ Top-level keys:
 - `ignore`
 - `shuffle`
 
-## `vlmodel.yaml` (VLM AWQ)
-
-Used by `scripts/awq_vl.py`.
-
-Additional VLM behavior:
-
-- Attempts VLM detection from config/model type.
-- Loads `AutoProcessor` when available.
-- By default, does **not** quantize vision encoder components.
-
-Relevant `awq` VLM knobs:
-
-- `quantize_vision` (default behavior is effectively `false`)
-- `strategy` (`group` or `channel`)
-- `group_size` (used when strategy is `group`)
-- `config_groups` (advanced override)
-
-Vision components are auto-added to `ignore` when `quantize_vision` is disabled.
-
 ## `eval.yaml`
 
 Used by `scripts/eval.py`.
@@ -146,15 +127,11 @@ Notes:
 
 ## CLI Overrides
 
-All quant scripts accept:
+All quantization scripts accept:
 
 - `--config <yaml>`
 - `--model <path-or-id>` to override `common.model`
 - `--out <dir>` to override `common.out`
-
-`awq_vl.py` also accepts:
-
-- `--vl` (force VL mode)
 
 ## Recommended Release Defaults
 
@@ -163,6 +140,3 @@ All quant scripts accept:
   - `seq_len: 512-1024`
 - Increase only after baseline run completes reliably.
 - Keep `ignore: ["lm_head"]` unless you have a measured reason to change.
-
-
-

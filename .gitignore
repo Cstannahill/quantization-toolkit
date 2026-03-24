@@ -33,3 +33,7 @@ eval_results/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Unfinished work
+scripts/awq_vl.py
+scripts\awq_vl.py

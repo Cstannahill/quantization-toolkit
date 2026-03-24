@@ -7,7 +7,6 @@ This repository focuses on model quantization and evaluation workflows:
 - AWQ (`scripts/awq_yaml.py`)
 - GPTQ (`scripts/gptq_yaml.py`)
 - AutoRound (`scripts/autoround_yaml.py`)
-- VLM AWQ (`scripts/awq_vl.py`)
 - Eval comparison (`scripts/eval.py`)
 
 ## Development Guidelines
@@ -21,7 +20,7 @@ This repository focuses on model quantization and evaluation workflows:
 
 1. Update relevant script(s).
 2. Update matching YAML examples.
-3. Update docs (`README.md` and `docs/*.md`) when behavior changes.
+3. Update docs (`README.md`, `docs/QUICKSTART.md`, and `docs/*.md`) when behavior changes.
 4. Run at least one targeted smoke test.
 
 ## Testing Expectations
